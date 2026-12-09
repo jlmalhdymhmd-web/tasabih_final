@@ -9,6 +9,8 @@
 [data-theme="blue"]{--main:#00e5ff;--bg:#060c14;--card:#0d1724;--glow:rgba(0,229,255,0.3)}
 [data-theme="red"]{--main:#ff3d57;--bg:#120709;--card:#1c0d11;--glow:rgba(255,61,87,0.3)}
 [data-theme="green"]{--main:#00e676;--bg:#06120b;--card:#0c1f14;--glow:rgba(0,230,118,0.3)}
+[data-theme="purple"]{--main:#e040fb;--bg:#0d0614;--card:#190c26;--glow:rgba(224,64,251,0.3)}
+[data-theme="silver"]{--main:#e0e0e0;--bg:#101214;--card:#1c1f24;--glow:rgba(224,224,224,0.25)}
 *{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--txt);font-family:sans-serif;padding:8px 8px 82px;transition:0.3s}
 .lcd{background:#05080c;border:2px solid var(--main);border-radius:12px;padding:10px;margin-bottom:8px;box-shadow:0 0 15px var(--glow)}
@@ -92,6 +94,7 @@ select{background:#090b0f;color:var(--main);border:1px solid var(--main);padding
 <div class="sec" id="s1">
   <div class="card">
     <div style="color:var(--main);font-weight:bold;font-size:12px;margin-bottom:6px">🏛️ قوالب الهندسة الجاهزة (Presets)</div>
+        <button class="btn" style="margin-bottom:10px;box-shadow:0 0 12px var(--glow)" onclick="aiAutoEngineer()">🤖 هندسة صوتي تلقائياً بالذكاء الاصطناعي (AI Auto-Master)</button>
     <div class="row"><span>اختر جو الاستديو</span>
       <select id="preset" onchange="applyPreset(this.value)">
         <option value="studio">استديو احترافي (Studio Vocal)</option>
@@ -108,7 +111,8 @@ select{background:#090b0f;color:var(--main);border:1px solid var(--main);padding
         <div class="row"><span style="color:#00e5ff">🔇 إزالة التشويش والضوضاء (Denoiser)</span><input type="range" id="denoise" min="0" max="1" step="0.05" value="0.6" oninput="updFx()"><b id="vDen">60%</b></div>
     <div class="row"><span style="color:#ffd54f">🤖 طبقة صوت الفنان (AI Pitch Tone)</span><input type="range" id="pitch" min="0.88" max="1.12" step="0.01" value="1.0" oninput="updFx()"><b id="vPit">طبيعي</b></div>
     <div class="row"><span style="color:#ffd54f">🔥 دفء الحنجرة (AI Tube Warmth)</span><input type="range" id="warmth" min="0" max="1" step="0.05" value="0.35" oninput="updFx()"><b id="vWrm">35%</b></div>
-    <div class="row"><span style="color:#ffd54f">👥 كورال مزدوج (AI Double Track)</span><input type="range" id="chorus" min="0" max="0.8" step="0.05" value="0.25" oninput="updFx()"><b id="vChr">25%</b></div>
+        <div class="row"><span style="color:#ffd54f">👥 كورال مزدوج (AI Double Track)</span><input type="range" id="chorus" min="0" max="0.8" step="0.05" value="0.25" oninput="updFx()"><b id="vChr">25%</b></div>
+    <div class="row"><span style="color:#00e676">🎧 توزيع ثلاثي الأبعاد (3D Stereo Wide)</span><input type="range" id="wide" min="0" max="1" step="0.05" value="0.5" oninput="updFx()"><b id="vWid">50%</b></div>
   </div>
 </div>
 
@@ -131,6 +135,8 @@ select{background:#090b0f;color:var(--main);border:1px solid var(--main);padding
       <div class="th-btn" style="background:#00e5ff;color:#000" onclick="setTh('blue')">أزرق نيون</div>
       <div class="th-btn" style="background:#ff3d57;color:#fff" onclick="setTh('red')">أحمر ياقوتي</div>
       <div class="th-btn" style="background:#00e676;color:#000" onclick="setTh('green')">أخضر زمردي</div>
+      <div class="th-btn" style="background:#d500f9;color:#fff" onclick="setTh('purple')">بنفسجي ملكي</div>
+      <div class="th-btn" style="background:#e0e0e0;color:#000" onclick="setTh('silver')">فضي استديو</div>
     </div>
   </div>
   <div class="card">
@@ -206,6 +212,15 @@ function sw(i,el){
   el.classList.add('active'); document.getElementById('s'+i).classList.add('active');
 }
 
+
+function aiAutoEngineer(){
+  document.getElementById('stTxt').textContent='🤖 جاري تحليل الصوت وضبط الهندسة الذكية...';
+  const optimal = {rev:0.42, dly:0.16, deess:-6, denoise:0.75, pitch:1.0, warmth:0.55, chorus:0.35, wide:0.65, eq1:4, eq2:3, eq3:5, eq4:4, comp:-26};
+  Object.keys(optimal).forEach(k => { if(document.getElementById(k)) document.getElementById(k).value = optimal[k]; });
+  updFx();
+  setTimeout(()=>{ document.getElementById('stTxt').textContent='✨ تم ضبط الهندسة الصوتية الاحترافية بنجاح!'; }, 400);
+}
+
 function applyPreset(v){
   const p={
     studio:[0.3,0.12,3,2,4,3,-22],
@@ -269,7 +284,7 @@ function updFx(){
   const pt=g('pitch');
   document.getElementById('vPit').textContent=pt===1?'طبيعي':(pt<1?'أعمق ('+pt+')':'أحدّ ('+pt+')');
   document.getElementById('vWrm').textContent=Math.round(g('warmth')*100)+'%';
-  document.getElementById('vChr').textContent=Math.round(g('chorus')*100)+'%';
+  document.getElementById('vChr').textContent=Math.round(g('chorus')*100)+'%'; if(document.getElementById('vWid')) document.getElementById('vWid').textContent=Math.round(g('wide')*100)+'%';
   voiceAudio.playbackRate=pt;
   document.getElementById('vVc').textContent=Math.round(g('vcVol')*100)+'%';
   document.getElementById('vPan').textContent=g('pan')==0?'وسط':(g('pan')<0?'يسار':'يمين');

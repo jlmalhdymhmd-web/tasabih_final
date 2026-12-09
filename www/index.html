@@ -53,6 +53,7 @@ body.voice-ui .play, body.voice-ui .stop{width:48px;height:48px;border-radius:50
 </style>
 </head>
 <body class="voice-ui">
+<div id="toast" style="position:fixed;top:12px;left:50%;transform:translateX(-50%);background:var(--main);color:#000;padding:8px 16px;border-radius:20px;font-size:12px;font-weight:bold;z-index:9999;display:none;box-shadow:0 4px 15px rgba(0,0,0,0.6)">🔔 إشعار الاستديو</div>
 <div id="splash" style="position:fixed;inset:0;background:#07090d;z-index:999;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:20px">
   <img src="icon.png" style="width:105px;height:105px;border-radius:50%;border:3px solid #d4af37;box-shadow:0 0 25px rgba(212,175,55,0.4);margin-bottom:10px">
   <h2 style="color:#d4af37;margin:0;font-size:22px">استديو تسابيح الخاص</h2>
@@ -86,11 +87,12 @@ body.voice-ui .play, body.voice-ui .stop{width:48px;height:48px;border-radius:50
   <input type="range" id="seekBar" min="0" max="100" value="0" oninput="seekTo(this.value)" style="width:100%;margin-top:6px;height:4px">
 </div>
 
-<div class="tabs">
+<div class="tabs" style="grid-template-columns:repeat(5,1fr)">
   <div class="tab active" onclick="sw(0,this)">🎛️ الميكسر</div>
   <div class="tab" onclick="sw(1,this)">🎙️ الهندسة</div>
-  <div class="tab" onclick="sw(2,this)">🎚️ EQ & ضغط</div>
-  <div class="tab" onclick="sw(3,this)">🎨 المظهر والحفظ</div>
+  <div class="tab" onclick="sw(2,this)">🎚️ EQ</div>
+  <div class="tab" onclick="sw(3,this)">💾 التصدير</div>
+  <div class="tab" onclick="sw(4,this)">⚙️ الإعدادات</div>
 </div>
 
 <div class="sec active" id="s0">
@@ -213,6 +215,47 @@ body.voice-ui .play, body.voice-ui .stop{width:48px;height:48px;border-radius:50
   </div>
   <div class="card" style="text-align:center;font-size:11px;color:#aaa">
     المطور وصاحب المشروع: <b style="color:var(--main)">جمال علم الهدى</b><br>© 2026 TASABIH STUDIO PRO
+  </div>
+</div>
+
+
+<div class="sec" id="s4">
+  <div class="card">
+    <div style="color:var(--main);font-weight:bold;font-size:13px;margin-bottom:8px">⚙️ الإعدادات العامة (General Settings)</div>
+    <div class="row"><span>جودة التسجيل (Sample Rate)</span>
+      <select id="recQual" onchange="showToast('تم ضبط الجودة: '+this.value)">
+        <option value="48kHz Studio">عالية جداً 48kHz (استديو)</option>
+        <option value="44.1kHz CD">نقية 44.1kHz (CD Quality)</option>
+        <option value="22kHz Voice">قياسية 22kHz (توفير مساحة)</option>
+      </select>
+    </div>
+    <div class="row"><span>🔔 إشعارات التنبيه والاكتمال</span><input type="checkbox" id="notifSet" checked onchange="showToast(this.checked?'تم تفعيل الإشعارات':'تم إيقاف الإشعارات')" style="width:20px;height:20px;accent-color:var(--main)"></div>
+    <div class="row"><span>📱 إبقاء الشاشة نشطة أثناء التسجيل</span><input type="checkbox" id="wakeSet" checked onchange="toggleWake(this.checked)" style="width:20px;height:20px;accent-color:var(--main)"></div>
+    <div class="row"><span>💾 حفظ تلقائي في قائمة التسجيلات</span><input type="checkbox" id="autoSaveSet" checked style="width:20px;height:20px;accent-color:var(--main)"></div>
+  </div>
+
+  <div class="card">
+    <div style="color:var(--main);font-weight:bold;font-size:13px;margin-bottom:6px">🎨 إعدادات الألوان وتصميم الواجهة</div>
+    <button class="btn btn-dark" style="margin-bottom:8px" onclick="toggleLayoutMode()">🔄 تبديل شكل الواجهة (تصميم Voice / استديو كامل)</button>
+    <div class="th-grid">
+      <div class="th-btn" style="background:#d4af37;color:#000" onclick="setTh('gold');showToast('اللون الذهبي الملكي')">ذهبي ملكي</div>
+      <div class="th-btn" style="background:#00e5ff;color:#000" onclick="setTh('blue');showToast('اللون الأزرق النيون')">أزرق نيون</div>
+      <div class="th-btn" style="background:#ff3d57;color:#fff" onclick="setTh('red');showToast('اللون الأحمر الياقوتي')">أحمر ياقوتي</div>
+      <div class="th-btn" style="background:#00e676;color:#000" onclick="setTh('green');showToast('اللون الأخضر الزمردي')">أخضر زمردي</div>
+      <div class="th-btn" style="background:#d500f9;color:#fff" onclick="setTh('purple');showToast('اللون البنفسجي الملكي')">بنفسجي ملكي</div>
+      <div class="th-btn" style="background:#e0e0e0;color:#000" onclick="setTh('silver');showToast('اللون الفضي الاستديو')">فضي استديو</div>
+    </div>
+  </div>
+
+  <div class="card" style="border:1.5px solid var(--main);background:rgba(212,175,55,0.06);text-align:center">
+    <img src="icon.png" style="width:65px;height:65px;border-radius:50%;border:2px solid var(--main);margin-bottom:6px">
+    <div style="color:var(--main);font-weight:bold;font-size:14px">استديو تسابيح PRO</div>
+    <div style="color:#fff;font-size:13px;font-weight:bold;margin-top:6px">المطور وصاحب المشروع: جمال علم الهدى</div>
+    <div style="color:#ccc;font-size:11px;margin-top:3px">Developed & Owned by Jamal Al-Huda</div>
+    <div style="color:#aaa;font-size:11px;margin-top:6px;padding-top:6px;border-top:1px solid #333">
+      حقوق الملكية والنشر © 2026 استديو تسابيح<br>
+      TASABIH STUDIO • جميع الحقوق محفوظة • الإصدار 3.0
+    </div>
   </div>
 </div>
 
@@ -376,6 +419,26 @@ function toggleLayoutMode(){
   document.getElementById('layBtn').textContent = isV ? '🎛️ وضع الاستديو الكامل' : '🎙️ وضع تصميم Voice';
 }
 
+
+let wakeLock=null;
+function showToast(msg){
+  const n=document.getElementById('notifSet');
+  if(n && !n.checked) return;
+  const t=document.getElementById('toast');
+  if(!t) return;
+  t.textContent='🔔 '+msg;
+  t.style.display='block';
+  clearTimeout(window._tIv);
+  window._tIv=setTimeout(()=>{ t.style.display='none'; }, 2500);
+}
+async function toggleWake(on){
+  try{
+    if(on && 'wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen');
+    else if(wakeLock){ await wakeLock.release(); wakeLock=null; }
+  }catch(e){}
+}
+toggleWake(true);
+
 function sw(i,el){
   document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
   document.querySelectorAll('.sec').forEach(s=>s.classList.remove('active'));
@@ -388,7 +451,7 @@ function aiAutoEngineer(){
   const optimal = {rev:0.42, dly:0.16, deess:-6, denoise:0.75, pitch:1.0, warmth:0.55, chorus:0.35, wide:0.65, eq1:4, eq2:3, eq3:5, eq4:4, comp:-26};
   Object.keys(optimal).forEach(k => { if(document.getElementById(k)) document.getElementById(k).value = optimal[k]; });
   updFx();
-  setTimeout(()=>{ document.getElementById('stTxt').textContent='✨ تم ضبط الهندسة الصوتية الاحترافية بنجاح!'; }, 400);
+  setTimeout(()=>{ document.getElementById('stTxt').textContent='✨ تم ضبط الهندسة الصوتية الاحترافية بنجاح!'; showToast('تمت الهندسة الصوتية بالذكاء الاصطناعي!'); }, 400);
 }
 
 function applyPreset(v){
@@ -511,11 +574,11 @@ async function toggleRec(){
         item.innerHTML='<span>🎤 تسجيل رقم '+recCount+' ('+document.getElementById('clk').textContent+')</span><button style="background:var(--main);color:#000;border:none;border-radius:4px;padding:3px 8px;font-weight:bold">تشغيل</button>';
         item.querySelector('button').onclick=()=>{ rawVoiceBlob=b; recUrl=u; voiceAudio.src=u; playAll(); };
         document.getElementById('recList').prepend(item);
-        document.getElementById('stTxt').textContent='تم الحفظ • اضغط تشغيل لسماع الهندسة';
+        document.getElementById('stTxt').textContent='تم الحفظ • اضغط تشغيل لسماع الهندسة'; showToast('تم حفظ التسجيل في القائمة بنجاح!');
       };
       recorder.start(); isRec=true; sec=0;
       document.getElementById('btnRec').classList.add('rec-on'); document.getElementById('btnRec').textContent='⏹️ إنهاء';
-      document.getElementById('stTxt').textContent='🔴 جاري التسجيل الحي الآن...';
+      document.getElementById('stTxt').textContent='🔴 جاري التسجيل الحي الآن...'; showToast('بدأ التسجيل الصوتي النقي');
       if(bgAudio.src){ bgAudio.currentTime=0; bgAudio.play(); }
       timerIv=setInterval(()=>{
         if(isPaused) return;

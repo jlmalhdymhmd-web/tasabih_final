@@ -1,64 +1,141 @@
-<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>استديو تسابيح PRO</title><style>
-*{box-sizing:border-box;font-family:system-ui,sans-serif}body{background:#090b0e;color:#eee;margin:0;padding:8px;padding-bottom:75px}
-.top{display:flex;justify-content:space-between;align-items:center;background:#12161f;padding:10px;border-radius:10px;border:1px solid #d4af37;margin-bottom:8px}
-.tm{font-family:monospace;font-size:18px;color:#00e676;background:#050709;padding:4px 10px;border-radius:6px}
-canvas{width:100%;height:50px;background:#050709;border-radius:8px;border:1px solid #222;margin-bottom:8px;display:block}
-.tabs{display:flex;gap:4px;margin-bottom:8px}.tab{flex:1;background:#161b26;color:#aaa;border:1px solid #2a3140;padding:8px 2px;border-radius:6px;font-size:11px;font-weight:bold;text-align:center}.tab.act{background:#d4af37;color:#000}
-.pnl{display:none}.pnl.act{display:block}.crd{background:#12161f;border:1px solid #232936;border-radius:10px;padding:10px;margin-bottom:8px}
-.crd h4{margin:0 0 8px;color:#4fc3f7;font-size:13px;border-bottom:1px solid #232936;padding-bottom:4px}
-.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
-label{display:flex;justify-content:space-between;font-size:11px;color:#bbb;margin-top:6px}input[type=range]{width:100%;accent-color:#d4af37}
-select{width:100%;background:#1a202c;color:#fff;border:1px solid #d4af37;padding:6px;border-radius:6px;font-size:12px}
-.btn{padding:10px;border:none;border-radius:8px;font-weight:bold;font-size:12px;color:#fff;width:100%}.bg{background:linear-gradient(45deg,#d4af37,#f39c12);color:#000}.bb{background:#0288d1}
-.trk{display:flex;align-items:center;justify-content:space-between;background:#1a202c;padding:8px;border-radius:6px;margin-top:6px;border-right:3px solid #d4af37}
-.bar{position:fixed;bottom:0;left:0;right:0;background:#12161f;border-top:2px solid #d4af37;padding:8px;display:flex;gap:6px}
-.bar button{flex:1;padding:12px 4px;border:none;border-radius:8px;font-weight:bold;font-size:12px;color:#fff}
-</style></head><body><div id="splash" style="position:fixed;inset:0;background:radial-gradient(circle,#1a1f29,#07090c);z-index:9999;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:20px;border:2px solid #d4af37">
-  <div style="width:90px;height:90px;border-radius:50%;border:3px solid #d4af37;display:flex;align-items:center;justify-content:center;font-size:42px;box-shadow:0 0 25px rgba(212,175,55,0.4);margin-bottom:15px">🎙️</div>
-  <h1 style="color:#d4af37;margin:0;font-size:28px;letter-spacing:1px">استديو تسابيح</h1>
-  <p style="color:#aaa;font-size:13px;margin:6px 0 20px">للهندسة الصوتية والإنتاج الفني العالمي</p>
-  <div style="width:70%;height:6px;background:#111;border-radius:4px;overflow:hidden;border:1px solid #333;margin-bottom:8px">
-    <div id="pBar" style="height:100%;width:0%;background:linear-gradient(90deg,#d4af37,#ffd54f);transition:width 0.1s"></div>
-  </div>
-  <div id="pTxt" style="color:#00e676;font-family:monospace;font-size:14px;margin-bottom:30px">جاري تهيئة الاستديو... 0%</div>
-  <div style="background:rgba(212,175,55,0.08);border:1px solid rgba(212,175,55,0.3);padding:12px 20px;border-radius:10px;width:90%">
-    <div style="color:#ffd54f;font-weight:bold;font-size:14px;margin-bottom:4px">إعداد وتطوير: جمال علم الهدى</div>
-    <div style="color:#888;font-size:11px">جميع حقوق الملكية والنشر محفوظة © استديو تسابيح</div>
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>TASABIH STUDIO PRO</title><style>
+*{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif;user-select:none}
+body{background:#08090b;color:#e8eaed;margin:0;padding:8px;padding-bottom:88px;background-image:radial-gradient(#181b22 1px,transparent 1px);background-size:14px 14px}
+.chassis{background:linear-gradient(180deg,#181b22,#0f1116);border:1.5px solid #2e333f;border-radius:12px;padding:10px;box-shadow:0 8px 25px rgba(0,0,0,0.85);margin-bottom:8px}
+.lcd{background:#040705;border:2px solid #262b35;border-radius:8px;padding:8px 10px;display:flex;justify-content:space-between;align-items:center;box-shadow:inset 0 0 15px rgba(0,255,102,0.12)}
+.brand-t{color:#d4af37;font-weight:900;font-size:14px;letter-spacing:0.5px}
+.counter{font-family:monospace;font-size:19px;font-weight:bold;color:#00ff66;text-shadow:0 0 8px rgba(0,255,102,0.5)}
+.clip-led{width:10px;height:10px;border-radius:50%;background:#331111;display:inline-block;margin-inline-start:6px;border:1px solid #555}
+.clip-led.on{background:#ff1744;box-shadow:0 0 10px #ff1744}
+.tbar{display:flex;gap:5px;margin-top:8px}
+.tb{flex:1;background:linear-gradient(180deg,#252a34,#171a21);color:#ccc;border:1px solid #383f4d;padding:6px 2px;border-radius:6px;font-size:10px;font-weight:bold;text-align:center}
+.tb:active{background:#d4af37;color:#000}
+canvas{width:100%;height:52px;background:#030504;border:1px solid #252a36;border-radius:6px;margin-top:8px;display:block}
+.nav{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin-bottom:8px}
+.ni{background:#14171e;color:#8e96a4;border:1px solid #252a35;padding:8px 1px;border-radius:7px;font-size:10px;font-weight:bold;text-align:center}
+.ni.act{background:linear-gradient(180deg,#d4af37,#9e7e1b);color:#000;border-color:#ffd54f}
+.sec{display:none}.sec.act{display:block}
+.rack{background:linear-gradient(180deg,#161920,#101218);border:1px solid #282d38;border-radius:10px;padding:10px;margin-bottom:8px}
+.rh{text-align:center;color:#4fc3f7;font-size:11px;font-weight:bold;border-bottom:1px solid #222630;padding-bottom:5px;margin-bottom:8px;letter-spacing:0.5px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:7px}.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}.g5{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.fb{background:#0b0d11;border:1px solid #1f232c;border-radius:6px;padding:5px;text-align:center}
+.fb span{display:block;font-size:9px;color:#aaa;margin-bottom:3px}.fb b{display:block;font-size:10px;color:#d4af37;font-family:monospace;margin-top:2px}
+input[type=range]{width:100%;accent-color:#d4af37;height:5px;background:#222;border-radius:3px}
+select,input[type=text]{width:100%;background:#0b0d11;color:#ffd54f;border:1px solid #353b48;padding:6px;border-radius:6px;font-size:11px;font-weight:bold}
+.abtn{width:100%;padding:10px;border:none;border-radius:8px;font-weight:bold;font-size:11px;color:#fff;margin-top:6px}
+.bb{background:linear-gradient(180deg,#0288d1,#01579b)}.bg{background:linear-gradient(180deg,#d4af37,#9e7e1b);color:#000}.br{background:#b71c1c}
+.trk{background:#0c0e13;border:1px solid #262b36;border-right:4px solid #d4af37;border-radius:7px;padding:8px;margin-top:6px}
+.trk-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
+.m-btn{padding:3px 7px;border:1px solid #444;background:#1a1e26;color:#ccc;border-radius:4px;font-size:10px;font-weight:bold;margin-inline-start:3px}
+.m-btn.on{background:#d4af37;color:#000;border-color:#ffd54f}
+.deck{position:fixed;bottom:0;left:0;right:0;background:linear-gradient(180deg,#181b22,#0b0d11);border-top:2px solid #d4af37;padding:8px;display:flex;gap:6px;z-index:99}
+.deck button{flex:1;padding:12px 2px;border:none;border-radius:8px;font-weight:bold;font-size:12px;color:#fff}
+.rec-on{animation:led 0.8s infinite}@keyframes led{50%{opacity:0.3}}
+</style></head><body>
+
+<div id="splash" style="position:fixed;inset:0;background:radial-gradient(circle,#1b202a,#06080a);z-index:9999;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:20px;border:3px solid #d4af37">
+  <div style="width:90px;height:90px;border-radius:50%;border:3px solid #d4af37;display:flex;align-items:center;justify-content:center;font-size:42px;box-shadow:0 0 30px rgba(212,175,55,0.4);margin-bottom:12px">🎙️</div>
+  <h1 style="color:#d4af37;margin:0;font-size:24px;letter-spacing:1px">TASABIH STUDIO PRO</h1>
+  <h2 style="color:#fff;margin:4px 0 10px;font-size:18px">استديو تسابيح الخاص</h2>
+  <div style="width:75%;height:6px;background:#111;border-radius:4px;overflow:hidden;border:1px solid #333;margin-bottom:8px"><div id="pBar" style="height:100%;width:0%;background:#d4af37"></div></div>
+  <div id="pTxt" style="color:#00ff66;font-family:monospace;font-size:12px;margin-bottom:24px">Initializing DSP Engine... 0%</div>
+  <div style="background:rgba(212,175,55,0.08);border:1px solid rgba(212,175,55,0.35);padding:12px 18px;border-radius:10px;width:92%">
+    <div style="color:#ffd54f;font-weight:bold;font-size:13px;margin-bottom:4px">المطور وصاحب المشروع: جمال علم الهدى</div>
+    <div style="color:#ccc;font-size:11px;margin-bottom:4px">Developed & Owned by Jamal Al-Huda</div>
+    <div style="color:#888;font-size:10px">© 2026 TASABIH STUDIO. All Rights Reserved.</div>
   </div>
 </div>
-<script>
-let pct=0, iv=setInterval(()=>{
-  pct+=5; document.getElementById("pBar").style.width=pct+"%";
-  document.getElementById("pTxt").innerText="جاري تهيئة الاستديو... "+pct+"%";
-  if(pct>=100){clearInterval(iv); setTimeout(()=>{document.getElementById("splash").style.display="none"},300);}
-},80);
-</script>
-<div class="top"><b style="color:#d4af37">🎙️ استديو تسابيح PRO</b><div class="tm" id="clk">00:00.0</div><button onclick="tMet()" id="mb" style="background:#222;color:#d4af37;border:1px solid #d4af37;border-radius:6px;padding:4px 8px">⏱️ إيقاع</button></div>
-<canvas id="wv"></canvas>
-<div class="tabs"><div class="tab act" onclick="sw(0,this)">🎛️ الميكسر</div><div class="tab" onclick="sw(1,this)">🎤 الهندسة</div><div class="tab" onclick="sw(2,this)">🎼 المسارات</div><div class="tab" onclick="sw(3,this)">🤖 عزل AI</div></div>
-<div class="pnl act" id="p0"><div class="crd"><h4>📂 اللحن الأساسي</h4><input type="file" id="bf" accept="audio/*" hidden><button class="btn bb" onclick="bf.click()">استيراد لحن أو موسيقى</button><audio id="ba" crossorigin="anonymous"></audio>
-<div class="g2"><div><label>مستوى اللحن</label><input type="range" id="bv" min="0" max="1.5" step="0.05" value="0.8"></div><div><label>السرعة</label><input type="range" id="bs" min="0.7" max="1.3" step="0.05" value="1"></div></div></div>
-<div class="crd"><h4>🎚️ معادل الترددات (3-Band EQ)</h4><div class="g3"><div><label>البيز</label><input type="range" id="el" min="-12" max="12" value="3"></div><div><label>الوسط</label><input type="range" id="em" min="-12" max="12" value="1"></div><div><label>الحدة</label><input type="range" id="eh" min="-12" max="12" value="5"></div></div>
-<label style="margin-top:8px"><input type="checkbox" id="mc"> سماع صوتي مباشرة (سماعة سلكية)</label></div></div>
-<div class="pnl" id="p1"><div class="crd"><h4>✨ مصحح النغمات (Auto-Tune)</h4><div class="g2"><div><label>المقام</label><select><option>مقام حجاز / شرقي</option><option>مقام كرد</option><option>مقام نهاوند / إنشاد</option><option>عجم (Major)</option></select></div><div><label>قوة التصحيح</label><input type="range" min="0" max="100" value="65"></div></div></div>
-<div class="crd"><h4>🏛️ قاعات الصدى والضغط (Studio Rack)</h4><label>القاعة الصوتية</label><select onchange="sRm(this.value)"><option value="m">🕌 المسجد الكبير (تسابيح)</option><option value="h">🏟️ قاعة حفلات (طرب)</option><option value="s">🎙️ غرفة استديو معزولة</option></select>
-<div class="g2"><div><label>الصدى</label><input type="range" id="rv" min="0" max="0.8" step="0.05" value="0.35"></div><div><label>الضغط</label><input type="range" id="cm" min="-50" max="-5" value="-26"></div><div><label>قوة المايك</label><input type="range" id="mg" min="0.5" max="3" step="0.1" value="1.4"></div><div><label>دفء الصوت</label><input type="range" id="wm" min="0" max="20" value="6"></div></div></div></div>
-<div class="pnl" id="p2"><div class="crd"><h4>🎼 المسارات المسجلة (Multi-Track)</h4><div id="tl"></div><button class="btn bg" style="margin-top:8px" onclick="mx()">💿 تصدير العمل النهائي</button><div id="mo" style="margin-top:8px"></div></div></div>
-<div class="pnl" id="p3"><div class="crd"><h4>🤖 عزل صوت الفنان بالذكاء الاصطناعي</h4><iframe src="https://hf.space+" width="100%" height="350" frameborder="0" style="border-radius:8px;background:#fff"></iframe></div></div>
-<div class="bar"><button style="background:#d32f2f" id="rb" onclick="tRc()">🔴 تسجيل</button><button style="background:#2e7d32" onclick="tPl()">▶️ تشغيل الكل</button><button style="background:#37474f" onclick="stA()">⏹️ إيقاف</button></div>
-<script>
-let ctx,st,rec,ch=[],ir=0,ti,t0=0,mn,eqL,eqM,eqH,cp,sh,dl,fb,wt,bg,moN,an,tks=[],mt=null;
-function sw(i,e){document.querySelectorAll(".tab").forEach(x=>x.classList.remove("act"));document.querySelectorAll(".pnl").forEach(x=>x.classList.remove("act"));e.classList.add("act");document.getElementById("p"+i).classList.add("act")}
-function mkC(a){let n=44100,c=new Float32Array(n);for(let i=0;i<n;i++){let x=i*2/n-1;c[i]=(3+a)*x*20*(Math.PI/180)/(Math.PI+a*Math.abs(x))}return c}
-async function ini(){if(ctx){if(ctx.state=="suspended")await ctx.resume();return}ctx=new(window.AudioContext||window.webkitAudioContext)();let bs=ctx.createMediaElementSource(ba);bg=ctx.createGain();bg.gain.value=0.8;bs.connect(bg);bg.connect(ctx.destination);st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});let ms=ctx.createMediaStreamSource(st),hp=ctx.createBiquadFilter();hp.type="highpass";hp.frequency.value=85;eqL=ctx.createBiquadFilter();eqL.type="lowshelf";eqL.frequency.value=200;eqL.gain.value=3;eqM=ctx.createBiquadFilter();eqM.type="peaking";eqM.frequency.value=1200;eqM.gain.value=1;eqH=ctx.createBiquadFilter();eqH.type="highshelf";eqH.frequency.value=4000;eqH.gain.value=5;sh=ctx.createWaveShaper();sh.curve=mkC(6);cp=ctx.createDynamicsCompressor();cp.threshold.value=-26;cp.ratio.value=6;mn=ctx.createGain();mn.gain.value=1.4;dl=ctx.createDelay();dl.delayTime.value=0.28;fb=ctx.createGain();fb.gain.value=0.35;wt=ctx.createGain();wt.gain.value=0.4;dl.connect(fb);fb.connect(dl);fb.connect(wt);moN=ctx.createGain();moN.gain.value=0;an=ctx.createAnalyser();an.fftSize=512;ms.connect(hp);hp.connect(eqL);eqL.connect(eqM);eqM.connect(eqH);eqH.connect(sh);sh.connect(cp);cp.connect(mn);mn.connect(dl);mn.connect(an);mn.connect(moN);wt.connect(moN);moN.connect(ctx.destination);drW()}
-function drW(){let g=wv.getContext("2d"),d=new Uint8Array(an.frequencyBinCount);(function lp(){an.getByteTimeDomainData(d);g.fillStyle="#050709";g.fillRect(0,0,wv.width,wv.height);g.lineWidth=2;g.strokeStyle="#d4af37";g.beginPath();let s=wv.width/d.length,x=0;for(let i=0;i<d.length;i++){let y=(d[i]/128)*wv.height/2;i?g.lineTo(x,y):g.moveTo(x,y);x+=s}g.stroke();requestAnimationFrame(lp)})()}
-bf.onchange=e=>{if(e.target.files[0])ba.src=URL.createObjectURL(e.target.files[0])};bv.oninput=e=>{if(bg)bg.gain.value=e.target.value};bs.oninput=e=>{ba.playbackRate=e.target.value};el.oninput=e=>{if(eqL)eqL.gain.value=e.target.value};em.oninput=e=>{if(eqM)eqM.gain.value=e.target.value};eh.oninput=e=>{if(eqH)eqH.gain.value=e.target.value};mc.onchange=e=>{if(moN)moN.gain.value=e.target.checked?1:0};rv.oninput=e=>{if(fb)fb.gain.value=e.target.value};cm.oninput=e=>{if(cp)cp.threshold.value=e.target.value};mg.oninput=e=>{if(mn)mn.gain.value=e.target.value};wm.oninput=e=>{if(sh)sh.curve=mkC(Number(e.target.value))};
-function sRm(r){if(!dl)return;if(r=="m"){dl.delayTime.value=0.35;fb.gain.value=0.45}else if(r=="h"){dl.delayTime.value=0.25;fb.gain.value=0.35}else{dl.delayTime.value=0.08;fb.gain.value=0.1}}
-function tMet(){ini();if(mt){clearInterval(mt);mt=null;mb.style.background="#222";return}mb.style.background="#d4af37";mt=setInterval(()=>{let o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=800;g.gain.value=0.2;o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+0.05)},600)}
-async function tRc(){await ini();if(!ir){let ds=ctx.createMediaStreamDestination();mn.connect(ds);wt.connect(ds);rec=new MediaRecorder(ds.stream);ch=[];rec.ondataavailable=e=>ch.push(e.data);rec.onstop=()=>{let u=URL.createObjectURL(new Blob(ch,{type:"audio/webm"}));tks.push({u});rTr();sw(2,document.querySelectorAll(".tab")[2])};rec.start();ir=1;rb.innerText="⏹️ إنهاء";pAT();if(ba.src)ba.play();t0=Date.now();ti=setInterval(()=>{let d=(Date.now()-t0)/1000,m=Math.floor(d/60),s=(d%60).toFixed(1);clk.innerText=(m<10?"0"+m:m)+":"+(s<10?"0"+s:s)},100)}else{rec.stop();ir=0;rb.innerText="🔴 تسجيل";stA()}}
-function rTr(){tl.innerHTML=tks.map((t,i)=>`<div class="trk"><div><b>🎤 مسار #${i+1}</b><audio id="t_${i}" src="${t.u}" controls style="height:28px;margin-top:4px"></audio></div><button onclick="tks.splice(${i},1);rTr()" style="background:#b71c1c;color:#fff;border:none;padding:6px;border-radius:6px">حذف</button></div>`).join("")}
-function pAT(){tks.forEach((_,i)=>{let a=document.getElementById("t_"+i);if(a){a.currentTime=0;a.play()}})}
-function tPl(){ini();if(ba.src)ba.paused?ba.play():ba.pause();pAT()}
-function stA(){clearInterval(ti);if(ba.src){ba.pause();ba.currentTime=0}tks.forEach((_,i)=>{let a=document.getElementById("t_"+i);if(a){a.pause();a.currentTime=0}})}
-function mx(){if(!tks.length)return alert("سجل مساراً أولاً");mo.innerHTML=`<div style="background:#1b5e20;padding:10px;border-radius:8px;text-align:center"><b>✅ الماستر جاهز!</b><br><a href="${tks[tks.length-1].u}" download="Tasabih_Pro.webm" style="color:#ffd54f;font-weight:bold">⬇️ تحميل الأغنية</a></div>`}
-</script><div style="text-align:center;font-size:10px;color:#777;margin-top:15px;padding-top:8px;border-top:1px solid #1e2430">تطوير: <span style="color:#d4af37">جمال علم الهدى</span> | حقوق الملكية والنشر © استديو تسابيح</div></body></html>
+
+<div class="chassis">
+  <div class="lcd">
+    <div><div class="brand-t">TASABIH STUDIO PRO <span class="clip-led" id="clipLed" title="Peak Clipping"></span></div><div style="font-size:9px;color:#00e676">● 48kHz / 24-BIT PCM | <span id="projName">مشروع جديد</span></div></div>
+    <div class="counter" id="clk">00:00:00</div>
+  </div>
+  <canvas id="wv"></canvas>
+  <div class="tbar">
+    <div class="tb" onclick="undoTrk()">↩️ تراجع</div>
+    <div class="tb" onclick="tMet()" id="mb">⏱️ BPM</div>
+    <div class="tb" onclick="toggleLang()" id="lBtn">🌐 EN/عربي</div>
+    <div class="tb" onclick="toggleBypass()" id="bypBtn">🎛️ A/B Bypass</div>
+  </div>
+</div>
+
+<div class="nav">
+  <div class="ni act" onclick="sw(0,this)">🎛️ الكونسول</div>
+  <div class="ni" onclick="sw(1,this)">🎚️ 10-Band EQ</div>
+  <div class="ni" onclick="sw(2,this)">🎤 الهندسة</div>
+  <div class="ni" onclick="sw(3,this)">🎼 المسارات</div>
+  <div class="ni" onclick="sw(4,this)">💿 الماستر</div>
+</div>
+<div class="sec act" id="s0">
+  <div class="rack"><div class="rh">مكتبة الموسيقى وعزل صوت الفنان (LIBRARY & VOCAL ISOLATOR)</div>
+    <input type="file" id="bf" accept="audio/*" hidden>
+    <button class="abtn bb" onclick="bf.click()">📂 استيراد لحن / موسيقى (WAV / MP3)</button>
+    <audio id="ba" crossorigin="anonymous"></audio>
+    <div class="g2" style="margin-top:8px">
+      <div class="fb"><span>مستوى الموسيقى</span><input type="range" id="bv" min="0" max="1.5" step="0.05" value="0.8"><b id="lbv">80%</b></div>
+      <div class="fb"><span>عزل صوت المغني (AI Cut)</span><input type="range" id="vCut" min="0" max="100" value="0"><b id="lvCut">0%</b></div>
+    </div>
+  </div>
+  <div class="rack"><div class="rh">مدير المشاريع (PROJECT MANAGER)</div>
+    <div class="g2">
+      <input type="text" id="pInput" placeholder="اسم المشروع..." value="تسابيح_01">
+      <button class="abtn bg" style="margin-top:0" onclick="saveProj()">💾 حفظ المشروع</button>
+    </div>
+    <div class="g2" style="margin-top:6px">
+      <button class="abtn" style="background:#263238;margin-top:0" onclick="loadProj()">📂 استرجاع المحفوظ</button>
+      <button class="abtn br" style="margin-top:0" onclick="newProj()">🆕 مشروع جديد</button>
+    </div>
+  </div>
+</div>
+
+<div class="sec" id="s1">
+  <div class="rack"><div class="rh">معادل الترددات الاحترافي (10-BAND PARAMETRIC EQ)</div>
+    <div class="g5">
+      <div class="fb"><span>31Hz</span><input type="range" class="eqb" data-f="31" min="-12" max="12" value="2"><b>+2</b></div>
+      <div class="fb"><span>62Hz</span><input type="range" class="eqb" data-f="62" min="-12" max="12" value="3"><b>+3</b></div>
+      <div class="fb"><span>125Hz</span><input type="range" class="eqb" data-f="125" min="-12" max="12" value="0"><b>0</b></div>
+      <div class="fb"><span>250Hz</span><input type="range" class="eqb" data-f="250" min="-12" max="12" value="-2"><b>-2</b></div>
+      <div class="fb"><span>500Hz</span><input type="range" class="eqb" data-f="500" min="-12" max="12" value="0"><b>0</b></div>
+      <div class="fb"><span>1kHz</span><input type="range" class="eqb" data-f="1000" min="-12" max="12" value="1"><b>+1</b></div>
+      <div class="fb"><span>2kHz</span><input type="range" class="eqb" data-f="2000" min="-12" max="12" value="2"><b>+2</b></div>
+      <div class="fb"><span>4kHz</span><input type="range" class="eqb" data-f="4000" min="-12" max="12" value="4"><b>+4</b></div>
+      <div class="fb"><span>8kHz</span><input type="range" class="eqb" data-f="8000" min="-12" max="12" value="5"><b>+5</b></div>
+      <div class="fb"><span>16kHz</span><input type="range" class="eqb" data-f="16000" min="-12" max="12" value="4"><b>+4</b></div>
+    </div>
+    <div class="g2" style="margin-top:8px">
+      <div class="fb"><span>عزل الضجيج (High-Pass)</span><input type="range" id="hpf" min="20" max="250" value="85"><b id="lhpf">85Hz</b></div>
+      <div class="fb"><span>تنعيم السين (De-Esser)</span><input type="range" id="deess" min="-20" max="0" value="-6"><b id="ldeess">-6dB</b></div>
+    </div>
+  </div>
+</div>
+
+<div class="sec" id="s2">
+  <div class="rack"><div class="rh">وحدة معالجة الصوت والصدى (VOCAL RACK & AUTOTUNE)</div>
+    <div class="g2" style="margin-bottom:6px">
+      <select id="scaleSel"><option>مقام حجاز (شرقي)</option><option>مقام كرد (عاطفي)</option><option>مقام نهاوند (تسابيح)</option><option>عجم (Major)</option></select>
+      <select onchange="sRm(this.value)"><option value="m">🕌 صدى المسجد (Mosque)</option><option value="h">🏟️ قاعة حفلات (Hall)</option><option value="s">🎙️ غرفة استديو (Studio)</option></select>
+    </div>
+    <div class="g3">
+      <div class="fb"><span>Input Gain</span><input type="range" id="mg" min="0.5" max="3" step="0.1" value="1.4"><b id="lmg">1.4x</b></div>
+      <div class="fb"><span>Compressor</span><input type="range" id="cm" min="-50" max="-5" value="-24"><b id="lcm">-24dB</b></div>
+      <div class="fb"><span>Reverb Wet</span><input type="range" id="rv" min="0" max="0.8" step="0.05" value="0.35"><b id="lrv">35%</b></div>
+      <div class="fb"><span>Stereo Delay</span><input type="range" id="dly" min="0.05" max="0.6" step="0.05" value="0.25"><b id="ldly">0.25s</b></div>
+      <div class="fb"><span>Tube Warmth</span><input type="range" id="wm" min="0" max="20" value="6"><b id="lwm">6%</b></div>
+      <div class="fb"><span>Stereo Width</span><input type="range" id="wid" min="-1" max="1" step="0.1" value="0"><b id="lwid">Center</b></div>
+    </div>
+    <label style="display:block;font-size:11px;color:#ffd54f;margin-top:8px;text-align:center"><input type="checkbox" id="mc"> مراقبة الصوت أثناء التسجيل (Live Monitor - سماعة سلكية)</label>
+  </div>
+</div>
+mo.innerHTML=`<div style="background:#1b5e20;padding:10px;border-radius:8px;text-align:center;border:1px solid #00e676"><b>✅ تم تصدير WAV PCM (48kHz) بنجاح!</b><br><a href="${url}" download="${pInput.value}_Master_48kHz.wav" style="color:#ffd54f;font-weight:bold;display:block;margin-top:6px">⬇️ حفظ ملف WAV الاحترافي في الهاتف</a></div>`;
+}
+function bufferToWave(abuffer,len){
+let numOfChan=abuffer.numberOfChannels,length=len*numOfChan*2+44,buffer=new ArrayBuffer(length),view=new DataView(buffer),channels=[],i,sample,offset=0,pos=0;
+function setUint16(d){view.setUint16(pos,d,true);pos+=2}function setUint32(d){view.setUint32(pos,d,true);pos+=4}
+setUint32(0x46464952);setUint32(length-8);setUint32(0x45564157);setUint32(0x20746d66);setUint32(16);setUint16(1);setUint16(numOfChan);
+setUint32(abuffer.sampleRate);setUint32(abuffer.sampleRate*2*numOfChan);setUint16(numOfChan*2);setUint16(16);setUint32(0x61746164);setUint32(length-pos-4);
+for(i=0;i<abuffer.numberOfChannels;i++)channels.push(abuffer.getChannelData(i));
+while(pos<length){for(i=0;i<numOfChan;i++){sample=Math.max(-1,Math.min(1,channels[i][offset]));sample=(0.5+sample<0?sample*32768:sample*32767)|0;view.setInt16(pos,sample,true);pos+=2}offset++}
+return new Blob([buffer],{type:"audio/wav"});
+}
+</script></body></html>

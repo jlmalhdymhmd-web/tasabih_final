@@ -73,7 +73,15 @@ select{background:#090b0f;color:var(--main);border:1px solid var(--main);padding
     <button class="btn btn-dark" onclick="document.getElementById('bgFile').click()">📂 استيراد لحن / موسيقى (MP3 / WAV)</button>
     <div class="row"><span>مستوى اللحن</span><input type="range" id="bgVol" min="0" max="1" step="0.05" value="0.7" oninput="updFx()"><b id="vBg">70%</b></div>
     <div class="row"><span>سرعة اللحن (Tempo)</span><input type="range" id="spd" min="0.8" max="1.2" step="0.05" value="1" oninput="updFx()"><b id="vSpd">1.0x</b></div>
-    <div class="row"><span style="color:#00e676">✂️ عزل صوت المغني (إبقاء اللحن)</span><input type="range" id="vCut" min="0" max="1" step="0.05" value="0.85" oninput="updFx()"><b id="vCutTxt">85%</b></div>
+        <div class="row"><span style="color:#00e676">✂️ عزل صوت المغني (إبقاء اللحن)</span><input type="range" id="vCut" min="0" max="1" step="0.05" value="0.85" oninput="updFx()"><b id="vCutTxt">85%</b></div>
+    <div style="margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:6px">
+      <button class="btn btn-dark" id="beatBtn" onclick="toggleBeat()">🥁 تشغيل إيقاع استديو مدمج</button>
+      <select id="beatStyle" onchange="if(beatOn){toggleBeat();toggleBeat();}" style="width:100%">
+        <option value="oriental">إيقاع مقسوم شرقي (110 BPM)</option>
+        <option value="khaleeji">إيقاع خليجي طربي (100 BPM)</option>
+        <option value="pop">إيقاع بوب عالمي (120 BPM)</option>
+      </select>
+    </div>
   </div>
   <div class="card">
     <div style="color:var(--main);font-weight:bold;font-size:12px;margin-bottom:6px">🎤 مسار الغناء الرئيسي (Vocal Track)</div>
@@ -97,7 +105,10 @@ select{background:#090b0f;color:var(--main);border:1px solid var(--main);padding
     <div class="row"><span>صدى استديو (Reverb)</span><input type="range" id="rev" min="0" max="0.8" step="0.05" value="0.3" oninput="updFx()"><b id="vRev">30%</b></div>
     <div class="row"><span>تكرار صوتي (Delay)</span><input type="range" id="dly" min="0" max="0.5" step="0.05" value="0.15" oninput="updFx()"><b id="vDly">15%</b></div>
     <div class="row"><span>تصفية حرف السين (De-Esser)</span><input type="range" id="deess" min="-15" max="0" step="1" value="-5" oninput="updFx()"><b id="vDe">-5dB</b></div>
-    <div class="row"><span style="color:#00e5ff">🔇 إزالة التشويش والضوضاء (Denoiser)</span><input type="range" id="denoise" min="0" max="1" step="0.05" value="0.6" oninput="updFx()"><b id="vDen">60%</b></div>
+        <div class="row"><span style="color:#00e5ff">🔇 إزالة التشويش والضوضاء (Denoiser)</span><input type="range" id="denoise" min="0" max="1" step="0.05" value="0.6" oninput="updFx()"><b id="vDen">60%</b></div>
+    <div class="row"><span style="color:#ffd54f">🤖 طبقة صوت الفنان (AI Pitch Tone)</span><input type="range" id="pitch" min="0.88" max="1.12" step="0.01" value="1.0" oninput="updFx()"><b id="vPit">طبيعي</b></div>
+    <div class="row"><span style="color:#ffd54f">🔥 دفء الحنجرة (AI Tube Warmth)</span><input type="range" id="warmth" min="0" max="1" step="0.05" value="0.35" oninput="updFx()"><b id="vWrm">35%</b></div>
+    <div class="row"><span style="color:#ffd54f">👥 كورال مزدوج (AI Double Track)</span><input type="range" id="chorus" min="0" max="0.8" step="0.05" value="0.25" oninput="updFx()"><b id="vChr">25%</b></div>
   </div>
 </div>
 
@@ -159,6 +170,35 @@ if(localStorage.getItem('ts_theme')) setTh(localStorage.getItem('ts_theme'));
     if(p>=100){clearInterval(iv); setTimeout(()=>document.getElementById('splash').style.display='none',350);}
   },120);
 })();
+
+
+let beatOn=false, beatIv=null;
+function toggleBeat(){
+  initAudio();
+  const btn=document.getElementById('beatBtn');
+  if(!beatOn){
+    beatOn=true; btn.textContent='⏹️ إيقاف الإيقاع المدمج'; btn.style.borderColor='var(--main)';
+    const st=document.getElementById('beatStyle').value;
+    const bpm=st==='pop'?120:(st==='khaleeji'?100:110);
+    let step=0;
+    beatIv=setInterval(()=>{
+      const now=actx.currentTime;
+      const osc=actx.createOscillator(), gn=actx.createGain();
+      const isDum=(step%4===0)||(st==='oriental'&&step%4===3)||(st==='khaleeji'&&step%4===2);
+      osc.type=isDum?'sine':'triangle';
+      osc.frequency.setValueAtTime(isDum?115:320, now);
+      osc.frequency.exponentialRampToValueAtTime(isDum?42:90, now+0.12);
+      gn.gain.setValueAtTime(g('bgVol')*0.7, now);
+      gn.gain.exponentialRampToValueAtTime(0.001, now+0.14);
+      osc.connect(gn); gn.connect(actx.destination);
+      osc.start(now); osc.stop(now+0.15);
+      step++;
+    }, (60/bpm/2)*1000);
+  }else{
+    beatOn=false; clearInterval(beatIv); btn.textContent='🥁 تشغيل إيقاع استديو مدمج'; btn.style.borderColor='#3a4252';
+  }
+}
+function g(id){ return parseFloat(document.getElementById(id).value); }
 
 function sw(i,el){
   document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
@@ -226,6 +266,11 @@ function updFx(){
   const g=id=>parseFloat(document.getElementById(id).value);
   document.getElementById('vBg').textContent=Math.round(g('bgVol')*100)+'%';
   document.getElementById('vSpd').textContent=g('spd').toFixed(2)+'x'; document.getElementById('vCutTxt').textContent=Math.round(g('vCut')*100)+'%'; document.getElementById('vDen').textContent=Math.round(g('denoise')*100)+'%';
+  const pt=g('pitch');
+  document.getElementById('vPit').textContent=pt===1?'طبيعي':(pt<1?'أعمق ('+pt+')':'أحدّ ('+pt+')');
+  document.getElementById('vWrm').textContent=Math.round(g('warmth')*100)+'%';
+  document.getElementById('vChr').textContent=Math.round(g('chorus')*100)+'%';
+  voiceAudio.playbackRate=pt;
   document.getElementById('vVc').textContent=Math.round(g('vcVol')*100)+'%';
   document.getElementById('vPan').textContent=g('pan')==0?'وسط':(g('pan')<0?'يسار':'يمين');
   document.getElementById('vRev').textContent=Math.round(g('rev')*100)+'%';
@@ -280,7 +325,7 @@ async function exportMix(){
   box.innerHTML = '<div style="color:var(--main);font-size:12px">⚙️ خادم المعالجة الصوتية يدمج صوتك بالمؤثرات واللحن (48kHz WAV)...</div>';
   try {
     const g = id => parseFloat(document.getElementById(id).value);
-    const params = { vcVol:g('vcVol'), bgVol:g('bgVol'), spd:g('spd'), rev:g('rev'), eq1:g('eq1'), eq2:g('eq2'), eq3:g('eq3'), eq4:g('eq4'), comp:g('comp'), vCut:g('vCut'), denoise:g('denoise') };
+    const params = { vcVol:g('vcVol'), bgVol:g('bgVol'), spd:g('spd'), rev:g('rev'), eq1:g('eq1'), eq2:g('eq2'), eq3:g('eq3'), eq4:g('eq4'), comp:g('comp'), vCut:g('vCut'), denoise:g('denoise'), pitch:g('pitch'), warmth:g('warmth'), chorus:g('chorus') };
     const wavBlob = await window.TasabihServer.renderMasterWAV(rawVoiceBlob, rawBgFile, params);
     const masterUrl = URL.createObjectURL(wavBlob);
     box.innerHTML = '<a href="'+masterUrl+'" download="Tasabih_Master_48kHz.wav" class="btn" style="display:block;text-decoration:none">📥 تحميل الماستر النهائي (WAV 48kHz)</a>';

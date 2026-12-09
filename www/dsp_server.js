@@ -1,6 +1,6 @@
-// TASABIH STUDIO PRO - Full AI Vocal Remover, Denoiser & Artist DSP Server
+// TASABIH STUDIO PRO - World-Class AI Vocal & Mastering DSP Server
 window.TasabihServer = {
-  createReverbBuffer(ctx, duration = 2.2, decay = 2.5) {
+  createReverbBuffer(ctx, duration = 2.4, decay = 2.4) {
     const rate = ctx.sampleRate, len = rate * duration;
     const impulse = ctx.createBuffer(2, len, rate);
     for (let ch = 0; ch < 2; ch++) {
@@ -10,7 +10,16 @@ window.TasabihServer = {
     return impulse;
   },
 
-  // خوارزمية عزل صوت المغني وإبقاء اللحن (Mid-Side Phase Cancellation)
+  // منحنى الدفء الصوتي بالذكاء الاصطناعي (AI Tube Harmonic Exciter)
+  makeWarmthCurve(amount) {
+    const k = amount * 60, n = 44100, curve = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      const x = (i * 2) / n - 1;
+      curve[i] = ((3 + k) * x * 20 * (Math.PI / 180)) / (Math.PI + k * Math.abs(x));
+    }
+    return curve;
+  },
+
   isolateInstrumental(ctx, buffer, cutAmount) {
     if (buffer.numberOfChannels < 2 || cutAmount <= 0) return buffer;
     const len = buffer.length, out = ctx.createBuffer(2, len, buffer.sampleRate);
@@ -24,14 +33,11 @@ window.TasabihServer = {
     return out;
   },
 
-  // إزالة التشويش والهمس الخلفي (Smart Noise Gate)
   denoiseBuffer(buffer, threshold) {
     if (threshold <= 0) return buffer;
     for (let ch = 0; ch < buffer.numberOfChannels; ch++) {
       const d = buffer.getChannelData(ch);
-      for (let i = 0; i < d.length; i++) {
-        if (Math.abs(d[i]) < threshold) d[i] *= 0.08;
-      }
+      for (let i = 0; i < d.length; i++) if (Math.abs(d[i]) < threshold) d[i] *= 0.06;
     }
     return buffer;
   },
@@ -51,26 +57,38 @@ window.TasabihServer = {
     const totalLen = Math.max(vBuf.length, bBuf ? Math.min(bBuf.length, vBuf.length + sampleRate * 2) : 0);
     const offCtx = new OfflineAudioContext(2, totalLen, sampleRate);
 
-    const vSrc = offCtx.createBufferSource(); vSrc.buffer = vBuf;
-    const vGain = offCtx.createGain(); vGain.gain.value = params.vcVol;
+    // المسار الرئيسي لصوتك + تعديل النبرة (Pitch/Formant)
+    const vSrc = offCtx.createBufferSource();
+    vSrc.buffer = vBuf;
+    vSrc.playbackRate.value = params.pitch || 1.0;
 
+    const vGain = offCtx.createGain(); vGain.gain.value = params.vcVol;
     const hpf = offCtx.createBiquadFilter(); hpf.type = 'highpass'; hpf.frequency.value = 85;
     const eq1 = offCtx.createBiquadFilter(); eq1.type = 'lowshelf'; eq1.frequency.value = 130; eq1.gain.value = params.eq1;
     const eq2 = offCtx.createBiquadFilter(); eq2.type = 'peaking'; eq2.frequency.value = 850; eq2.gain.value = params.eq2;
     const eq3 = offCtx.createBiquadFilter(); eq3.type = 'peaking'; eq3.frequency.value = 3400; eq3.gain.value = params.eq3;
     const eq4 = offCtx.createBiquadFilter(); eq4.type = 'highshelf'; eq4.frequency.value = 9500; eq4.gain.value = params.eq4;
 
+    // معالج الدفء الحنجري بالذكاء الاصطناعي
+    const shaper = offCtx.createWaveShaper();
+    shaper.curve = this.makeWarmthCurve(params.warmth || 0.3);
+
     const comp = offCtx.createDynamicsCompressor();
     comp.threshold.value = params.comp; comp.ratio.value = 4.5;
 
+    // صدى الاستديو العالمي + الكورال المزدوج (AI Double Track)
     const conv = offCtx.createConvolver();
-    conv.buffer = this.createReverbBuffer(offCtx, 2.2, 2.4);
+    conv.buffer = this.createReverbBuffer(offCtx, 2.3, 2.3);
     const wetGain = offCtx.createGain(); wetGain.gain.value = params.rev * 0.65;
 
+    const chorusDly = offCtx.createDelay(); chorusDly.delayTime.value = 0.028;
+    const chorusGain = offCtx.createGain(); chorusGain.gain.value = params.chorus || 0.25;
+
     vSrc.connect(vGain); vGain.connect(hpf); hpf.connect(eq1); eq1.connect(eq2);
-    eq2.connect(eq3); eq3.connect(eq4); eq4.connect(comp);
+    eq2.connect(eq3); eq3.connect(eq4); eq4.connect(shaper); shaper.connect(comp);
     comp.connect(offCtx.destination);
     comp.connect(conv); conv.connect(wetGain); wetGain.connect(offCtx.destination);
+    comp.connect(chorusDly); chorusDly.connect(chorusGain); chorusGain.connect(offCtx.destination);
     vSrc.start(0);
 
     if (bBuf) {

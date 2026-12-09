@@ -1,1 +1,16 @@
-<vector xmlns:android="http://android.com" android:width="108dp" android:height="108dp" android:viewportWidth="512" android:viewportHeight="512"><path android:fillColor="#D4AF37" android:pathData="M256,140c-22,0 -40,18 -40,40v80c0,22 18,40 40,40s40,-18 40,-40v-80c0,-22 -18,-40 -40,-40zM326,260c0,38 -31,70 -70,70s-70,-32 -70,-70h-25c0,48 35,88 82,94v46h26v-46c47,-6 82,-46 82,-94h-25z"/></vector>
+<vector xmlns:android="http://android.com" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <!-- قوس السماعة العلوي -->
+    <path android:strokeColor="#D4AF37" android:strokeWidth="4.5" android:fillColor="#00000000" android:pathData="M28,54 C28,34 80,34 80,54"/>
+    <!-- شعر البنت المنسدل -->
+    <path android:fillColor="#1E222B" android:pathData="M34,48 C30,62 30,78 36,84 L72,84 C78,78 78,62 74,48 C70,36 38,36 34,48 Z"/>
+    <!-- الوجه -->
+    <path android:fillColor="#F5D0A9" android:pathData="M41,48 C41,62 46,70 54,70 C62,70 67,62 67,48 C67,39 41,39 41,48 Z"/>
+    <!-- غرة الشعر -->
+    <path android:fillColor="#14171F" android:pathData="M40,47 C43,38 65,38 68,47 C62,43 46,43 40,47 Z"/>
+    <!-- سماعة الأذن اليسرى واليمنى -->
+    <path android:fillColor="#D4AF37" android:pathData="M24,47 h7 a3,3 0 0 1 3,3 v14 a3,3 0 0 1 -3,3 h-7 a3,3 0 0 1 -3,-3 v-14 a3,3 0 0 1 3,-3 z"/>
+    <path android:fillColor="#D4AF37" android:pathData="M77,47 h7 a3,3 0 0 1 3,3 v14 a3,3 0 0 1 -3,3 h-7 a3,3 0 0 1 -3,-3 v-14 a3,3 0 0 1 3,-3 z"/>
+    <!-- مايكروفون الاستديو الصغير -->
+    <path android:strokeColor="#FFD54F" android:strokeWidth="2" android:pathData="M30,64 Q42,72 52,69"/>
+    <circle cx="53" cy="69" r="2.2" fill="#D4AF37"/>
+</vector>

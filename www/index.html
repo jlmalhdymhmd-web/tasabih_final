@@ -403,8 +403,8 @@ async function toggleRec(){
   initAudio();
   if(!isRec){
     try{
-      micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
-      chunks=[]; recorder=new MediaRecorder(micStream);
+      micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,sampleRate:48000,channelCount:1}});
+      chunks=[]; recorder=new MediaRecorder(micStream, {audioBitsPerSecond: 128000});
       recorder.ondataavailable=e=>{if(e.data.size>0)chunks.push(e.data);};
       recorder.onstop=()=>{ rawVoiceBlob=new Blob(chunks,{type:'audio/webm'}); recUrl=URL.createObjectURL(rawVoiceBlob); voiceAudio.src=recUrl; document.getElementById('stTxt').textContent='تم الحفظ • اضغط تشغيل لسماع الهندسة'; };
       recorder.start(); isRec=true; sec=0;

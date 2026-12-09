@@ -105,9 +105,22 @@ body.voice-ui .play, body.voice-ui .stop{width:48px;height:48px;border-radius:50
     <div id="recList" style="margin-top:8px;max-height:110px;overflow-y:auto"></div>
   </div>
   <div class="card">
-    <div style="color:var(--main);font-weight:bold;font-size:12px;margin-bottom:6px">🎵 مسار اللحن والموسيقى (Track 1)</div>
-    <input type="file" id="bgFile" accept="audio/*" style="display:none" onchange="loadBg(this)">
-    <button class="btn btn-dark" onclick="document.getElementById('bgFile').click()">📂 استيراد لحن / موسيقى (MP3 / WAV)</button>
+    <div style="color:var(--main);font-weight:bold;font-size:12px;margin-bottom:6px">🎼 استوديو الموسيقى وعزل صوت الفنان</div>
+    <input type="file" id="bgFile" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg" style="display:none" onchange="loadBg(this)">
+    <button class="btn" onclick="document.getElementById('bgFile').click()">📱 استيراد أغنية أو موسيقى من ملفات هاتفي</button>
+    <div id="songName" style="color:#00e676;font-size:11px;margin-top:4px;text-align:center">لم يتم اختيار ملف موسيقي بعد</div>
+    <div style="margin-top:8px;padding-top:8px;border-top:1px solid #262b36">
+      <div style="font-size:11px;color:#ffd54f;margin-bottom:4px">🎹 أو أنشئ لحناً وموسيقى كاملة بالذكاء الاصطناعي:</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+        <select id="aiMusicStyle" style="width:100%">
+          <option value="bayati">لحن بياتي طربي</option>
+          <option value="hijaz">لحن حجاز روحاني</option>
+          <option value="nahawand">لحن نهاوند رومانسي</option>
+          <option value="pop">موسيقى بوب عالمية</option>
+        </select>
+        <button class="btn btn-dark" style="margin-top:0" onclick="generateAIMusic()">✨ إنشاء موسيقى الآن</button>
+      </div>
+    </div>
     <div class="row"><span>مستوى اللحن</span><input type="range" id="bgVol" min="0" max="1" step="0.05" value="0.7" oninput="updFx()"><b id="vBg">70%</b></div>
     <div class="row"><span>سرعة اللحن (Tempo)</span><input type="range" id="spd" min="0.8" max="1.2" step="0.05" value="1" oninput="updFx()"><b id="vSpd">1.0x</b></div>
         <div class="row"><span style="color:#00e676">✂️ عزل صوت المغني (إبقاء اللحن)</span><input type="range" id="vCut" min="0" max="1" step="0.05" value="0.85" oninput="updFx()"><b id="vCutTxt">85%</b></div>
@@ -464,7 +477,23 @@ function updFx(){
   }
 }
 
-function loadBg(inp){ if(inp.files[0]){ rawBgFile=inp.files[0]; bgAudio.src=URL.createObjectURL(inp.files[0]); document.getElementById('stTxt').textContent='تم تحميل اللحن بنجاح'; } }
+function loadBg(inp){
+  if(inp.files[0]){
+    rawBgFile=inp.files[0]; bgAudio.src=URL.createObjectURL(inp.files[0]);
+    document.getElementById('songName').textContent='🎵 الملف: '+inp.files[0].name;
+    document.getElementById('stTxt').textContent='تم تحميل الأغنية • ارفع شريط عزل صوت المغني للغناء عليها';
+  }
+}
+async function generateAIMusic(){
+  document.getElementById('stTxt').textContent='🎹 الذكاء الاصطناعي يؤلف المقطوعة الموسيقية...';
+  const st=document.getElementById('aiMusicStyle').value;
+  const wavBlob=await window.TasabihServer.composeTrack(st, 105, 30);
+  rawBgFile=wavBlob;
+  bgAudio.src=URL.createObjectURL(wavBlob);
+  document.getElementById('songName').textContent='✨ موسيقى مؤلفة بالذكاء الاصطناعي ('+st+')';
+  document.getElementById('stTxt').textContent='✅ تم إنشاء الموسيقى! اضغط تسجيل للغناء عليها';
+  bgAudio.play();
+}
 
 async function toggleRec(){
   initAudio();

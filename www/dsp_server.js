@@ -25,10 +25,13 @@ window.TasabihServer = {
     const len = buffer.length, out = ctx.createBuffer(2, len, buffer.sampleRate);
     const L = buffer.getChannelData(0), R = buffer.getChannelData(1);
     const outL = out.getChannelData(0), outR = out.getChannelData(1);
+    let lowL = 0, lowR = 0;
     for (let i = 0; i < len; i++) {
-      const mid = (L[i] + R[i]) * 0.5;
-      outL[i] = L[i] - mid * cutAmount;
-      outR[i] = R[i] - mid * cutAmount;
+      lowL = lowL * 0.96 + L[i] * 0.04;
+      lowR = lowR * 0.96 + R[i] * 0.04;
+      const mid = ((L[i] - lowL) + (R[i] - lowR)) * 0.5;
+      outL[i] = (L[i] - mid * cutAmount) + lowL * 0.35;
+      outR[i] = (R[i] - mid * cutAmount) + lowR * 0.35;
     }
     return out;
   },
@@ -126,4 +129,50 @@ window.TasabihServer = {
     }
     return new Blob([buf], { type: 'audio/wav' });
   }
+};
+
+// إضافة مولّد الموسيقى والألحان الكاملة (AI Music Composer)
+window.TasabihServer.composeTrack = async function(style, bpm = 105, durationSec = 25) {
+  const sr = 44100, len = sr * durationSec;
+  const off = new OfflineAudioContext(2, len, sr);
+  const scales = {
+    bayati: [293.66, 320.24, 349.23, 392.00, 440.00, 466.16, 523.25],
+    hijaz:  [293.66, 311.13, 369.99, 392.00, 440.00, 466.16, 554.37],
+    nahawand:[261.63, 293.66, 311.13, 349.23, 392.00, 415.30, 493.88],
+    pop:    [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33]
+  };
+  const sc = scales[style] || scales.bayati;
+  const stepTime = 60 / bpm / 2;
+  const totalSteps = Math.floor(durationSec / stepTime);
+
+  for (let i = 0; i < totalSteps; i++) {
+    const t = i * stepTime;
+    // 1. إيقاع الطبلة والباص
+    if (i % 4 === 0 || (style !== 'pop' && i % 4 === 3)) {
+      const k = off.createOscillator(), kg = off.createGain();
+      k.frequency.setValueAtTime(110, t); k.frequency.exponentialRampToValueAtTime(40, t + 0.14);
+      kg.gain.setValueAtTime(0.45, t); kg.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+      k.connect(kg); kg.connect(off.destination); k.start(t); k.stop(t + 0.17);
+    }
+    // 2. كوردات البيانو / العود التلقائية
+    if (i % 8 === 0) {
+      const root = sc[(i / 8) % 4 | 0];
+      [root, root * 1.25, root * 1.5].forEach(freq => {
+        const pad = off.createOscillator(), pg = off.createGain();
+        pad.type = 'triangle'; pad.frequency.setValueAtTime(freq, t);
+        pg.gain.setValueAtTime(0.08, t); pg.gain.exponentialRampToValueAtTime(0.001, t + stepTime * 7.5);
+        pad.connect(pg); pg.connect(off.destination); pad.start(t); pad.stop(t + stepTime * 7.8);
+      });
+    }
+    // 3. لحن موسيقي هادئ
+    if (i % 2 === 0 && Math.random() > 0.35) {
+      const note = sc[Math.floor(Math.random() * sc.length)];
+      const mel = off.createOscillator(), mg = off.createGain();
+      mel.type = 'sine'; mel.frequency.setValueAtTime(note, t);
+      mg.gain.setValueAtTime(0.11, t); mg.gain.exponentialRampToValueAtTime(0.001, t + stepTime * 1.8);
+      mel.connect(mg); mg.connect(off.destination); mel.start(t); mel.stop(t + stepTime * 1.9);
+    }
+  }
+  const rendered = await off.startRendering();
+  return this.bufferToWav(rendered);
 };

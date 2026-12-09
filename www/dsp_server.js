@@ -1,64 +1,82 @@
-// TASABIH STUDIO PRO - Built-in Offline DSP Server
+// TASABIH STUDIO PRO - Full AI Vocal Remover, Denoiser & Artist DSP Server
 window.TasabihServer = {
-  // توليد صدى استديو حقيقي (Impulse Response)
   createReverbBuffer(ctx, duration = 2.2, decay = 2.5) {
-    const rate = ctx.sampleRate;
-    const len = rate * duration;
+    const rate = ctx.sampleRate, len = rate * duration;
     const impulse = ctx.createBuffer(2, len, rate);
     for (let ch = 0; ch < 2; ch++) {
       const data = impulse.getChannelData(ch);
-      for (let i = 0; i < len; i++) {
-        data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
-      }
+      for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
     }
     return impulse;
   },
 
-  // دمج الصوت والمؤثرات واللحن وتصدير ملف WAV احترافي
+  // خوارزمية عزل صوت المغني وإبقاء اللحن (Mid-Side Phase Cancellation)
+  isolateInstrumental(ctx, buffer, cutAmount) {
+    if (buffer.numberOfChannels < 2 || cutAmount <= 0) return buffer;
+    const len = buffer.length, out = ctx.createBuffer(2, len, buffer.sampleRate);
+    const L = buffer.getChannelData(0), R = buffer.getChannelData(1);
+    const outL = out.getChannelData(0), outR = out.getChannelData(1);
+    for (let i = 0; i < len; i++) {
+      const mid = (L[i] + R[i]) * 0.5;
+      outL[i] = L[i] - mid * cutAmount;
+      outR[i] = R[i] - mid * cutAmount;
+    }
+    return out;
+  },
+
+  // إزالة التشويش والهمس الخلفي (Smart Noise Gate)
+  denoiseBuffer(buffer, threshold) {
+    if (threshold <= 0) return buffer;
+    for (let ch = 0; ch < buffer.numberOfChannels; ch++) {
+      const d = buffer.getChannelData(ch);
+      for (let i = 0; i < d.length; i++) {
+        if (Math.abs(d[i]) < threshold) d[i] *= 0.08;
+      }
+    }
+    return buffer;
+  },
+
   async renderMasterWAV(voiceBlob, bgFile, params) {
     const tmpCtx = new (window.AudioContext || window.webkitAudioContext)();
-    const vBuf = await tmpCtx.decodeAudioData(await voiceBlob.arrayBuffer());
+    let vBuf = await tmpCtx.decodeAudioData(await voiceBlob.arrayBuffer());
+    vBuf = this.denoiseBuffer(vBuf, params.denoise * 0.04);
+
     let bBuf = null;
     if (bgFile) {
       bBuf = await tmpCtx.decodeAudioData(await bgFile.arrayBuffer());
+      bBuf = this.isolateInstrumental(tmpCtx, bBuf, params.vCut);
     }
+
     const sampleRate = 48000;
     const totalLen = Math.max(vBuf.length, bBuf ? Math.min(bBuf.length, vBuf.length + sampleRate * 2) : 0);
     const offCtx = new OfflineAudioContext(2, totalLen, sampleRate);
 
-    // مسار الصوت البشري + سلسلة الهندسة الصوتية
-    const vSrc = offCtx.createBufferSource();
-    vSrc.buffer = vBuf;
-    const vGain = offCtx.createGain();
-    vGain.gain.value = params.vcVol;
+    const vSrc = offCtx.createBufferSource(); vSrc.buffer = vBuf;
+    const vGain = offCtx.createGain(); vGain.gain.value = params.vcVol;
 
-    const eq1 = offCtx.createBiquadFilter(); eq1.type = 'lowshelf'; eq1.frequency.value = 120; eq1.gain.value = params.eq1;
-    const eq2 = offCtx.createBiquadFilter(); eq2.type = 'peaking'; eq2.frequency.value = 800; eq2.gain.value = params.eq2;
-    const eq3 = offCtx.createBiquadFilter(); eq3.type = 'peaking'; eq3.frequency.value = 3500; eq3.gain.value = params.eq3;
-    const eq4 = offCtx.createBiquadFilter(); eq4.type = 'highshelf'; eq4.frequency.value = 10000; eq4.gain.value = params.eq4;
+    const hpf = offCtx.createBiquadFilter(); hpf.type = 'highpass'; hpf.frequency.value = 85;
+    const eq1 = offCtx.createBiquadFilter(); eq1.type = 'lowshelf'; eq1.frequency.value = 130; eq1.gain.value = params.eq1;
+    const eq2 = offCtx.createBiquadFilter(); eq2.type = 'peaking'; eq2.frequency.value = 850; eq2.gain.value = params.eq2;
+    const eq3 = offCtx.createBiquadFilter(); eq3.type = 'peaking'; eq3.frequency.value = 3400; eq3.gain.value = params.eq3;
+    const eq4 = offCtx.createBiquadFilter(); eq4.type = 'highshelf'; eq4.frequency.value = 9500; eq4.gain.value = params.eq4;
 
     const comp = offCtx.createDynamicsCompressor();
-    comp.threshold.value = params.comp;
-    comp.ratio.value = 4;
+    comp.threshold.value = params.comp; comp.ratio.value = 4.5;
 
-    // صدى الاستديو الحقيقي (Convolver Reverb)
     const conv = offCtx.createConvolver();
-    conv.buffer = this.createReverbBuffer(offCtx, 2.0, 2.5);
-    const wetGain = offCtx.createGain();
-    wetGain.gain.value = params.rev * 0.6;
+    conv.buffer = this.createReverbBuffer(offCtx, 2.2, 2.4);
+    const wetGain = offCtx.createGain(); wetGain.gain.value = params.rev * 0.65;
 
-    vSrc.connect(vGain); vGain.connect(eq1); eq1.connect(eq2); eq2.connect(eq3); eq3.connect(eq4); eq4.connect(comp);
+    vSrc.connect(vGain); vGain.connect(hpf); hpf.connect(eq1); eq1.connect(eq2);
+    eq2.connect(eq3); eq3.connect(eq4); eq4.connect(comp);
     comp.connect(offCtx.destination);
     comp.connect(conv); conv.connect(wetGain); wetGain.connect(offCtx.destination);
     vSrc.start(0);
 
-    // مسار اللحن الخلفي إن وجد
     if (bBuf) {
-      const bSrc = offCtx.createBufferSource();
-      bSrc.buffer = bBuf;
+      const bSrc = offCtx.createBufferSource(); bSrc.buffer = bBuf;
       bSrc.playbackRate.value = params.spd;
-      const bGain = offCtx.createGain();
-      bGain.gain.value = params.bgVol;
+      const bGain = offCtx.createGain(); bGain.gain.value = params.bgVol;
       bSrc.connect(bGain); bGain.connect(offCtx.destination);
       bSrc.start(0);
     }

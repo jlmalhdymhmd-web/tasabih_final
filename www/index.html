@@ -137,7 +137,8 @@ body.voice-ui .play, body.voice-ui .stop{width:48px;height:48px;border-radius:50
   </div>
   <div class="card">
     <div style="color:var(--main);font-weight:bold;font-size:12px;margin-bottom:6px">🎤 مسار الغناء الرئيسي (Vocal Track)</div>
-    <div class="row"><span>تضخيم صوتك (Gain)</span><input type="range" id="vcVol" min="0.5" max="2.5" step="0.1" value="1.4" oninput="updFx()"><b id="vVc">140%</b></div>
+        <div class="row"><span>تضخيم صوتك (Gain)</span><input type="range" id="vcVol" min="0.5" max="2.5" step="0.1" value="1.4" oninput="updFx()"><b id="vVc">140%</b></div>
+    <button class="btn btn-dark" id="layer2Btn" onclick="lockLayer2()">➕ تثبيت التسجيل كـ (Track 1) وتسجيل كورال فوقه</button>
         <div class="row"><span>توزيع السماعات (Pan)</span><input type="range" id="pan" min="-1" max="1" step="0.1" value="0" oninput="updFx()"><b id="vPan">وسط</b></div>
     <div style="margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:6px">
       <button class="btn btn-dark" id="metBtn" onclick="toggleMetro()">⏱️ المترونوم (110 BPM)</button>
@@ -148,7 +149,24 @@ body.voice-ui .play, body.voice-ui .stop{width:48px;height:48px;border-radius:50
 <div class="sec" id="s1">
   <div class="card">
     <div style="color:var(--main);font-weight:bold;font-size:12px;margin-bottom:6px">🏛️ قوالب الهندسة الجاهزة (Presets)</div>
-        <button class="btn" style="margin-bottom:10px;box-shadow:0 0 12px var(--glow)" onclick="aiAutoEngineer()">🤖 هندسة صوتي تلقائياً بالذكاء الاصطناعي (AI Auto-Master)</button>
+            <button class="btn" style="margin-bottom:10px;box-shadow:0 0 12px var(--glow)" onclick="aiAutoEngineer()">🤖 هندسة صوتي تلقائياً بالذكاء الاصطناعي (AI Auto-Master)</button>
+    <div style="background:#0d1017;border:1px solid var(--main);border-radius:8px;padding:8px;margin-bottom:8px">
+      <div style="color:var(--main);font-size:11px;font-weight:bold;margin-bottom:5px">🔥 سلاسل هندسة BandLab الجاهزة (FX Chains):</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px">
+        <button class="btn btn-dark" style="margin:0;padding:7px;font-size:10px" onclick="setBandLab('autopitch')">🎤 BandLab AutoPitch</button>
+        <button class="btn btn-dark" style="margin:0;padding:7px;font-size:10px" onclick="setBandLab('rap')">⚡ BandLab Crisp Rap</button>
+        <button class="btn btn-dark" style="margin:0;padding:7px;font-size:10px" onclick="setBandLab('acoustic')">🎻 BandLab Acoustic</button>
+        <button class="btn btn-dark" style="margin:0;padding:7px;font-size:10px" onclick="setBandLab('stadium')">🏟️ BandLab Stadium</button>
+      </div>
+      <div class="row" style="margin-bottom:0"><span>🎚️ ماسترينج BandLab:</span>
+        <select id="blMaster" onchange="setBLMaster(this.value)">
+          <option value="universal">Universal (متوازن عالمي)</option>
+          <option value="fire">Fire (قوة وباص عميق)</option>
+          <option value="clarity">Clarity (وضوح الكلمات)</option>
+          <option value="tape">Tape (دفء استديو كلاسيكي)</option>
+        </select>
+      </div>
+    </div>
     <div class="row"><span>🎼 المقام الموسيقي (AI Scale)</span>
       <select id="maqam" onchange="document.getElementById('stTxt').textContent='🎼 تم ضبط رنين الاستديو على مقام: '+this.options[this.selectedIndex].text">
         <option value="bayati">مقام بياتي (طربي شجي)</option>
@@ -439,6 +457,40 @@ async function toggleWake(on){
 }
 toggleWake(true);
 
+
+let layer1Audio = new Audio();
+function setBandLab(mode){
+  const cfgs = {
+    autopitch: {rev:0.32, dly:0.18, deess:-7, denoise:0.75, pitch:1.0, warmth:0.5, chorus:0.45, wide:0.7, eq1:2, eq2:-1, eq3:6, eq4:6, comp:-28},
+    rap:       {rev:0.18, dly:0.12, deess:-8, denoise:0.8,  pitch:1.0, warmth:0.65, chorus:0.15, wide:0.5, eq1:5, eq2:1, eq3:7, eq4:5, comp:-32},
+    acoustic:  {rev:0.48, dly:0.15, deess:-5, denoise:0.65, pitch:1.0, warmth:0.45, chorus:0.25, wide:0.6, eq1:3, eq2:3, eq3:4, eq4:3, comp:-22},
+    stadium:   {rev:0.80, dly:0.35, deess:-6, denoise:0.7,  pitch:1.0, warmth:0.55, chorus:0.50, wide:0.9, eq1:4, eq2:2, eq3:5, eq4:5, comp:-26}
+  }[mode];
+  Object.keys(cfgs).forEach(k => { if(document.getElementById(k)) document.getElementById(k).value = cfgs[k]; });
+  updFx();
+  showToast('تم تفعيل سلسلة BandLab: ' + mode.toUpperCase());
+}
+
+function setBLMaster(m){
+  const mc = {
+    universal: {eq1:3, eq4:4, comp:-24, lim:-1},
+    fire:      {eq1:7, eq4:3, comp:-30, lim:-0.5},
+    clarity:   {eq1:1, eq4:8, comp:-26, lim:-1},
+    tape:      {eq1:5, eq4:2, comp:-22, lim:-1.5}
+  }[m];
+  Object.keys(mc).forEach(k => { if(document.getElementById(k)) document.getElementById(k).value = mc[k]; });
+  updFx();
+  showToast('ماسترينج BandLab: ' + m.toUpperCase());
+}
+
+function lockLayer2(){
+  if(!recUrl){ alert('سجل المسار الأول أولاً!'); return; }
+  layer1Audio.src = recUrl;
+  layer1Audio.volume = 0.85;
+  showToast('تم تثبيت المسار 1! اضغط تسجيل الآن لإضافة الكورال');
+  document.getElementById('stTxt').textContent = '🎙️ جاهز لتسجيل الطبقة الثانية (Overdub) فوق المسار 1';
+}
+
 function sw(i,el){
   document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
   document.querySelectorAll('.sec').forEach(s=>s.classList.remove('active'));
@@ -579,7 +631,7 @@ async function toggleRec(){
       recorder.start(); isRec=true; sec=0;
       document.getElementById('btnRec').classList.add('rec-on'); document.getElementById('btnRec').textContent='⏹️ إنهاء';
       document.getElementById('stTxt').textContent='🔴 جاري التسجيل الحي الآن...'; showToast('بدأ التسجيل الصوتي النقي');
-      if(bgAudio.src){ bgAudio.currentTime=0; bgAudio.play(); }
+      if(bgAudio.src){ bgAudio.currentTime=0; bgAudio.play(); } if(layer1Audio.src){ layer1Audio.currentTime=0; layer1Audio.play(); }
       timerIv=setInterval(()=>{
         if(isPaused) return;
         sec++; document.getElementById('clk').textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');
@@ -591,14 +643,14 @@ async function toggleRec(){
 function playAll(){
   initAudio();
   if(voiceAudio.src){ voiceAudio.currentTime=0; voiceAudio.play(); }
-  if(bgAudio.src){ bgAudio.currentTime=0; bgAudio.play(); }
+  if(bgAudio.src){ bgAudio.currentTime=0; bgAudio.play(); } if(layer1Audio.src){ layer1Audio.currentTime=0; layer1Audio.play(); }
   document.getElementById('stTxt').textContent='▶️ تشغيل الصوت مع الهندسة الصوتية...';
 }
 
 function stopAll(){
   if(isRec&&recorder){ recorder.stop(); micStream.getTracks().forEach(t=>t.stop()); isRec=false; isPaused=false; document.getElementById('pauseBtn').textContent='⏸️ إيقاف مؤقت'; }
   clearInterval(timerIv); document.getElementById('btnRec').classList.remove('rec-on'); document.getElementById('btnRec').textContent='🔴 تسجيل';
-  voiceAudio.pause(); bgAudio.pause();
+  voiceAudio.pause(); bgAudio.pause(); layer1Audio.pause();
 }
 
 async function exportMix(){
